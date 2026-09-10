@@ -1,722 +1,225 @@
-# 📄 Document Image → Markdown Generator
+# Document Image to Markdown Generator
 
-### AI-Powered Document Understanding with Qwen2-VL and QLoRA
+## Overview
 
-> **Convert document images into clean, structured Markdown using a fine-tuned vision-language model.**
+This project focuses on converting document images into structured Markdown using a vision-language model. The project uses Qwen2-VL-2B-Instruct and fine-tunes it with QLoRA so that it can better understand document layouts and generate Markdown representations of their content.
 
-This project fine-tunes **Qwen2-VL-2B-Instruct** using **QLoRA** to transform document images into structured Markdown while preserving important document elements such as **headings, paragraphs, lists, tables, equations, and code blocks**.
+The main objective is to preserve the structure of a document rather than simply extracting plain text. The generated Markdown is intended to retain elements such as headings, paragraphs, lists, tables, equations, and code blocks.
 
-The project uses the **Nougat training dataset** and provides a complete pipeline covering dataset preparation, model fine-tuning, evaluation, unseen-document testing, zero-shot comparison, and an interactive **Gradio** application.
+The project covers the complete workflow, starting from dataset exploration and preparation, followed by model fine-tuning, evaluation, comparison with the base model, and an interactive Gradio application for testing the trained model.
 
----
+## Project Objectives
 
-## ✨ Features
+The main objectives of this project are:
 
-* 🖼️ **Document Image Understanding**
+* Convert document images into structured Markdown.
+* Fine-tune Qwen2-VL-2B-Instruct for document-to-Markdown generation.
+* Use QLoRA to make fine-tuning more memory efficient.
+* Prepare and validate image and Markdown training data.
+* Evaluate the model on validation and unseen document samples.
+* Compare the fine-tuned model with the original zero-shot model.
+* Provide an interactive interface for generating Markdown from document images.
 
-  * Processes document images directly as visual input.
-  * Converts visual document content into structured Markdown.
-
-* 🤖 **Qwen2-VL-2B-Instruct**
-
-  * Uses a vision-language model capable of understanding both images and text.
-
-* ⚡ **QLoRA Fine-Tuning**
-
-  * Combines 4-bit NF4 quantization with Low-Rank Adaptation.
-  * Enables efficient fine-tuning with significantly reduced GPU memory requirements.
-
-* 📝 **Structured Markdown Generation**
-
-  * Designed to preserve:
-
-    * Headings
-    * Paragraphs
-    * Lists
-    * Tables
-    * Mathematical equations
-    * Code blocks
-
-* 📊 **Dataset Exploration**
-
-  * Inspects image–Markdown pairs.
-  * Calculates dataset statistics.
-  * Filters invalid or corrupted images.
-  * Creates training/validation splits.
-
-* 🔬 **Multiple Evaluation Scenarios**
-
-  * Validation-set testing
-  * Training-set testing
-  * Unseen document testing
-  * Zero-shot vs. fine-tuned comparison
-
-* 🌐 **Interactive Gradio Demo**
-
-  * Upload a document image.
-  * Generate Markdown with one click.
-  * View the generated Markdown directly in the interface.
-
----
-
-## 🧠 Project Overview
-
-Traditional OCR systems generally focus on extracting text from images. However, extracting the text alone is not enough when working with academic papers, technical documents, reports, and other structured documents.
-
-For example, a document may contain:
-
-```text
-Title
-  ↓
-Heading
-  ↓
-Paragraph
-  ↓
-List
-  ↓
-Equation
-  ↓
-Table
-  ↓
-Code Block
-```
-
-The goal of this project is to go beyond plain text extraction and generate a **structured Markdown representation** of the original document.
-
-### Input
-
-```text
-📷 Document Image
-```
-
-### Model
-
-```text
-Qwen2-VL-2B-Instruct
-        │
-        ▼
-   4-bit Quantization
-        │
-        ▼
-      QLoRA
-        │
-        ▼
- Fine-Tuned Vision-Language Model
-```
-
-### Output
-
-```markdown
-# Document Title
-
-## Introduction
-
-This is the extracted document content.
-
-- First item
-- Second item
-
-$$
-Attention(Q,K,V) =
-softmax(QK^T / \sqrt{d_k})V
-$$
-```
-
----
-
-# 🏗️ Architecture
-
-The overall pipeline consists of several stages:
-
-```text
-                    ┌─────────────────────┐
-                    │   Document Image    │
-                    └──────────┬──────────┘
-                               │
-                               ▼
-                    ┌─────────────────────┐
-                    │    Qwen2-VL         │
-                    │   Vision Encoder    │
-                    └──────────┬──────────┘
-                               │
-                               ▼
-                    ┌─────────────────────┐
-                    │   Language Model    │
-                    │   Qwen2-VL-2B       │
-                    └──────────┬──────────┘
-                               │
-                    ┌──────────▼──────────┐
-                    │       QLoRA         │
-                    │  Trainable Adapters │
-                    └──────────┬──────────┘
-                               │
-                               ▼
-                    ┌─────────────────────┐
-                    │ Markdown Generation │
-                    └──────────┬──────────┘
-                               │
-                               ▼
-                    ┌─────────────────────┐
-                    │ Structured Markdown │
-                    └─────────────────────┘
-```
-
----
-
-# 📚 Dataset
-
-The project uses the **Nougat Training Dataset Example**.
-
-The notebook supports multiple dataset layouts and attempts to automatically identify the available format.
-
-Supported formats include:
-
-* `.parquet`
-* `.jsonl`
-* `.csv`
-* Image + Markdown/Text file pairs
-
-The dataset is expected to contain two primary components:
-
-| Component   | Description                            |
-| ----------- | -------------------------------------- |
-| 🖼️ Image   | Document page/image                    |
-| 📝 Markdown | Ground-truth structured representation |
-
-The notebook also validates the images and removes corrupted or inaccessible samples before training.
-
----
-
-# 🔍 Dataset Exploration
-
-Before training, the notebook performs dataset analysis including:
-
-* Number of samples
-* Markdown length statistics
-* Minimum Markdown length
-* Maximum Markdown length
-* Average Markdown length
-* Image validation
-* Visualization of image–Markdown pairs
-
-Example workflow:
-
-```text
-Raw Dataset
-     │
-     ▼
-Locate Dataset Files
-     │
-     ▼
-Load Image + Text Pairs
-     │
-     ▼
-Validate Images
-     │
-     ▼
-Remove Invalid Samples
-     │
-     ▼
-Explore Dataset
-     │
-     ▼
-Train / Validation Split
-```
-
-The dataset is divided using an **80/20 train-validation split** with a fixed random seed of `42`.
-
----
-
-# 🤖 Model
-
-The base model used in this project is:
-
-```text
-Qwen/Qwen2-VL-2B-Instruct
-```
-
-Qwen2-VL is used because the task requires understanding **visual document content together with natural-language generation**.
-
-Instead of treating the task as traditional OCR, the model receives the document image along with an instruction asking it to produce structured Markdown.
-
-The instruction used in the project is conceptually:
-
-```text
-Convert this document image into well-structured Markdown format.
-
-Preserve all headings, paragraphs, lists, tables,
-equations, and code blocks.
-```
-
----
-
-# ⚡ Efficient Fine-Tuning with QLoRA
-
-Fine-tuning a large vision-language model directly can require substantial GPU memory.
-
-This project therefore uses **QLoRA**.
-
-QLoRA combines:
-
-1. **4-bit quantization**
-2. **LoRA adapters**
-3. **Parameter-efficient fine-tuning**
-
-The base model is loaded using:
-
-```text
-4-bit NF4 quantization
-```
-
-with double quantization enabled.
-
-The original model weights are prepared for k-bit training, after which LoRA adapters are attached to selected projection layers.
-
-### LoRA Configuration
+## Model
 
 The project uses:
 
-```text
-Rank (r):       16
-Alpha:          32
-Dropout:        0.05
-Bias:           none
-Task:           CAUSAL_LM
-```
+**Qwen/Qwen2-VL-2B-Instruct**
 
-LoRA adapters target the following modules:
+Qwen2-VL is a vision-language model that can process visual information and generate text. It is suitable for this project because the input is a document image and the required output is a structured textual representation.
 
-```text
-q_proj
-k_proj
-v_proj
-o_proj
+The model is prompted to convert the contents of a document image into well-structured Markdown while preserving the document's important formatting and structure.
 
-gate_proj
-up_proj
-down_proj
-```
+## Dataset
 
-This allows the project to adapt the model without updating the complete set of original model parameters.
+The project uses the Nougat Training Dataset Example.
 
----
+The dataset contains document images together with their corresponding Markdown representations. These image and Markdown pairs are used as the training examples for the model.
 
-# 🧪 Training Pipeline
+The notebook includes dataset exploration and validation before training. It checks the available data, examines image and Markdown samples, calculates basic dataset statistics, and removes invalid or corrupted images when necessary.
 
-The training pipeline can be summarized as:
+The dataset is divided into training and validation sets using an 80/20 split with a random seed of 42.
 
-```text
-Dataset
-   │
-   ▼
-Image + Markdown
-   │
-   ▼
-ChatML Formatting
-   │
-   ▼
-Qwen2-VL Processor
-   │
-   ▼
-4-bit Quantized Model
-   │
-   ▼
-QLoRA Adapters
-   │
-   ▼
-Fine-Tuning
-   │
-   ▼
-Fine-Tuned Qwen2-VL
-```
+## Fine-Tuning
 
-Each training example contains:
+Instead of fine-tuning all parameters of the Qwen2-VL model, this project uses QLoRA for parameter-efficient fine-tuning.
 
-* A document image
-* A text instruction
-* The corresponding Markdown target
+QLoRA combines low-bit quantization with LoRA adapters. The base model is loaded using 4-bit NF4 quantization, which reduces GPU memory requirements during training.
 
-This creates an image-to-text generation task where the target output is the structured Markdown representation.
+The LoRA configuration used in the project includes:
 
----
+* Rank: 16
+* Alpha: 32
+* Dropout: 0.05
+* Bias: None
+* Task type: Causal Language Modeling
 
-# 📊 Evaluation
+LoRA adapters are applied to selected projection layers, including:
 
-The project evaluates the model in several ways.
+* q_proj
+* k_proj
+* v_proj
+* o_proj
+* gate_proj
+* up_proj
+* down_proj
 
-## 1. Validation Samples
+This approach allows the model to be adapted to the document-to-Markdown task without updating the entire set of model parameters.
 
-The fine-tuned model is tested on samples from the validation set.
+## Training Process
 
-The notebook compares:
+Each training example consists of a document image, an instruction, and the corresponding Markdown output.
 
-```text
-Document Image
-      │
-      ├──────────────► Ground Truth Markdown
-      │
-      └──────────────► Generated Markdown
-```
+The general training process is:
 
-Visual comparisons are generated for multiple validation samples.
+1. Load the dataset.
+2. Validate the document images.
+3. Explore image and Markdown pairs.
+4. Split the dataset into training and validation sets.
+5. Load Qwen2-VL-2B-Instruct using 4-bit quantization.
+6. Prepare the model for low-bit training.
+7. Add LoRA adapters.
+8. Process the image and text inputs using the Qwen2-VL processor.
+9. Fine-tune the model on the document-to-Markdown task.
+10. Evaluate the resulting model.
 
----
+## Evaluation
 
-## 2. Training Samples
+The project evaluates the fine-tuned model using several types of examples.
 
-The model is also tested on several images from the training set.
+### Validation Samples
 
-This provides an additional view of how well the fine-tuned model reproduces examples it has encountered during training.
+The model is tested on samples from the validation set. The generated Markdown is compared with the corresponding ground-truth Markdown to inspect how accurately the model reproduces the document structure and content.
 
----
+### Training Samples
 
-## 3. Unseen Documents
+Some training samples are also used for evaluation. This provides a way to inspect how well the model reproduces examples from the data it was trained on.
 
-One of the most important tests is performed using **three artificially generated document images that are not part of the training dataset**.
+### Unseen Documents
 
-These examples cover topics such as:
+The project also tests the model on three artificially generated document images that are not part of the training dataset.
+
+These documents cover topics including:
 
 * Neural Networks
 * Attention Mechanisms
 * QLoRA
 
-The model receives only the generated document image and must reconstruct its content as Markdown.
+The purpose of this evaluation is to see how well the fine-tuned model can handle document formats and content that it has not directly encountered during training.
 
-This provides a simple test of the model's ability to generalize beyond the dataset samples.
+## Zero-Shot Comparison
 
----
+The project compares the original Qwen2-VL model with the fine-tuned version.
 
-# 🆚 Zero-Shot vs Fine-Tuned
+The same document images are given to both models, and their generated Markdown is compared with the ground-truth output.
 
-The project also includes a comparison between:
+This comparison provides a simple way to observe the effect of task-specific QLoRA fine-tuning.
 
-```text
-Ground Truth
-     │
-     ├──────────────► Base Qwen2-VL
-     │                  (Zero-Shot)
-     │
-     └──────────────► Fine-Tuned Qwen2-VL
-                        (QLoRA)
-```
+The comparison includes:
 
-The same document image is passed through:
+* Ground-truth Markdown
+* Zero-shot output from the original model
+* Output from the fine-tuned model
 
-### Base Model
+## Gradio Application
 
-The original Qwen2-VL model without project-specific fine-tuning.
+The project includes a Gradio-based interface for testing the trained model.
 
-### Fine-Tuned Model
+The application allows a user to upload a document image and generate its Markdown representation. The generated Markdown is then displayed directly in the interface.
 
-The Qwen2-VL model adapted using the project's QLoRA training process.
+This provides a simple way to test the model without manually running the inference code for every image.
 
-This comparison helps demonstrate the effect of task-specific fine-tuning.
+## Technologies Used
 
----
+* Python
+* PyTorch
+* Hugging Face Transformers
+* Hugging Face Datasets
+* Qwen2-VL
+* PEFT
+* QLoRA
+* BitsAndBytes
+* Qwen-VL Utils
+* PIL
+* NumPy
+* Matplotlib
+* Gradio
 
-# 🌐 Interactive Gradio Application
+## Installation
 
-The project includes a simple web interface built with **Gradio**.
-
-The interface allows users to:
-
-1. Upload a document image.
-2. Click **Generate Markdown**.
-3. Receive the generated Markdown.
-4. View the Markdown output.
-
-Conceptually:
-
-```text
-┌──────────────────────────────────────────┐
-│       📄 Document → Markdown             │
-├────────────────────┬─────────────────────┤
-│                    │                     │
-│  Upload Document   │  Generated Markdown │
-│      Image         │                     │
-│                    │                     │
-│  [Generate]        │  # Heading          │
-│                    │  Paragraph...       │
-│                    │  - List item        │
-│                    │                     │
-└────────────────────┴─────────────────────┘
-```
-
-The application is defined directly in the notebook and can be launched after the model has been loaded.
-
----
-
-# 🛠️ Technologies Used
-
-| Technology                | Purpose                            |
-| ------------------------- | ---------------------------------- |
-| **Python**                | Core programming language          |
-| **PyTorch**               | Deep learning framework            |
-| **Transformers**          | Model and processor implementation |
-| **Qwen2-VL**              | Vision-language foundation model   |
-| **PEFT**                  | Parameter-efficient fine-tuning    |
-| **QLoRA**                 | Memory-efficient model adaptation  |
-| **BitsAndBytes**          | 4-bit quantization                 |
-| **Hugging Face Datasets** | Dataset loading and processing     |
-| **Qwen-VL Utils**         | Vision input processing            |
-| **PIL**                   | Image processing                   |
-| **NumPy**                 | Numerical operations               |
-| **Matplotlib**            | Visualization                      |
-| **Gradio**                | Interactive demo interface         |
-
----
-
-# 📦 Installation
-
-Install the required Python packages:
+Install the required packages using:
 
 ```bash
 pip install transformers peft accelerate bitsandbytes datasets qwen-vl-utils gradio
 ```
 
-For the CUDA 11.8 PyTorch environment used in the notebook:
+For a CUDA-enabled PyTorch environment, install the appropriate version of PyTorch for your system.
+
+For example:
 
 ```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
 ```
 
-> **Note:** The notebook is designed around a GPU environment and uses CUDA-enabled PyTorch together with 4-bit quantization.
+The exact PyTorch and CUDA versions may need to be adjusted depending on the available GPU and system configuration.
 
----
+## Running the Project
 
-# 🚀 Running the Project
-
-The main implementation is provided as a Jupyter Notebook:
+The main implementation is provided in the Jupyter Notebook:
 
 ```text
 ai-ass05-22f-3816.ipynb
 ```
 
-Run the notebook sequentially.
+Run the notebook cells in order.
 
-### Step 1 — Install Dependencies
+The notebook performs the following steps:
 
-Install the required packages.
+1. Installs and imports the required libraries.
+2. Checks the available GPU and CUDA environment.
+3. Loads and explores the dataset.
+4. Validates the document images.
+5. Creates the training and validation split.
+6. Loads the quantized Qwen2-VL model.
+7. Configures QLoRA.
+8. Fine-tunes the model.
+9. Evaluates the model on different types of samples.
+10. Compares zero-shot and fine-tuned results.
+11. Launches the Gradio interface.
 
-### Step 2 — Check GPU
+## Project Outputs
 
-The notebook checks:
+The notebook generates several visualizations and evaluation outputs during execution, including dataset exploration results, training and validation examples, unseen-document results, and zero-shot versus fine-tuned comparisons.
 
-```text
-PyTorch version
-CUDA availability
-GPU count
-GPU device name
-```
+These outputs can be used to inspect the quality of the generated Markdown and understand the model's behavior.
 
-### Step 3 — Load Dataset
+## Limitations
 
-Add the required Nougat dataset to the environment and allow the notebook to automatically locate and load it.
+The current project mainly evaluates the generated Markdown through qualitative inspection and comparisons between generated and ground-truth outputs.
 
-### Step 4 — Explore Dataset
+The quality of the generated Markdown can vary depending on the document layout, image quality, font size, tables, mathematical expressions, and other complex formatting.
 
-Inspect image/Markdown pairs and generate dataset statistics.
+The unseen-document evaluation provides an indication of generalization, but the three generated examples are not sufficient to serve as a comprehensive benchmark.
 
-### Step 5 — Split Dataset
+## Future Improvements
 
-The dataset is split into:
+Several improvements could be made to the project in the future:
 
-```text
-80% Training
-20% Validation
-```
+* Support for multi-page documents.
+* More extensive evaluation on different document types.
+* Automated metrics for Markdown and structure accuracy.
+* Better handling of tables and mathematical equations.
+* Support for multilingual documents.
+* Larger and more diverse training datasets.
+* Faster inference and deployment.
+* Exporting generated Markdown directly to files.
+* Integration with document search and RAG systems.
+* Deployment as a standalone web application.
 
-### Step 6 — Load Qwen2-VL
+## Conclusion
 
-The base model is loaded using 4-bit quantization.
+This project demonstrates how a vision-language model can be adapted for document understanding and structured Markdown generation.
 
-### Step 7 — Attach LoRA
+By combining Qwen2-VL-2B-Instruct with 4-bit quantization and QLoRA, the project provides a practical approach to fine-tuning a multimodal model for a specialized document-processing task.
 
-QLoRA adapters are added to the selected model modules.
-
-### Step 8 — Fine-Tune
-
-Train the model using the prepared image-to-Markdown examples.
-
-### Step 9 — Evaluate
-
-Evaluate using:
-
-* Validation images
-* Training images
-* Unseen document images
-
-### Step 10 — Compare
-
-Compare:
-
-```text
-Ground Truth
-vs.
-Zero-Shot Model
-vs.
-Fine-Tuned Model
-```
-
-### Step 11 — Launch Demo
-
-Launch the Gradio interface and upload your own document images.
-
----
-
-# 📁 Generated Outputs
-
-During execution, the notebook generates visualization files such as:
-
-```text
-dataset_exploration.png
-dataset_split.png
-
-validation_sample_*.png
-training_sample_*.png
-
-unseen_doc_*.png
-unseen_result_*.png
-
-zero_shot_vs_finetuned.png
-```
-
-These visualizations make it easier to inspect model behavior and compare generated Markdown with the expected output.
-
----
-
-# 💡 Why This Project?
-
-Documents contain much more than plain text.
-
-A useful document understanding system should recognize not only **what the words say**, but also **how the information is organized**.
-
-For example:
-
-```text
-PDF / Image
-     │
-     ▼
-Visual Understanding
-     │
-     ▼
-Semantic Structure
-     │
-     ▼
-Markdown Representation
-```
-
-Markdown provides a lightweight and portable representation that can be used for:
-
-* Documentation
-* Knowledge bases
-* Search systems
-* RAG pipelines
-* Dataset creation
-* Technical documentation
-* Digital document processing
-
-This project explores how a modern vision-language model can learn this transformation through parameter-efficient fine-tuning.
-
----
-
-# 🎯 Key Learning Outcomes
-
-Through this project, the following concepts are demonstrated:
-
-* Vision-language model usage
-* Multimodal prompt construction
-* Document image understanding
-* Dataset preparation and validation
-* Hugging Face dataset processing
-* 4-bit model quantization
-* LoRA / QLoRA fine-tuning
-* Parameter-efficient training
-* Model evaluation
-* Zero-shot vs fine-tuned comparison
-* Generalization testing
-* Gradio application development
-
----
-
-# 🔮 Future Improvements
-
-Possible extensions include:
-
-* 📑 Support for multi-page documents
-* 📊 Dedicated table reconstruction evaluation
-* ➗ More robust mathematical equation extraction
-* 🔤 OCR accuracy benchmarking
-* 📈 Automated Markdown quality metrics
-* 🧪 Larger and more diverse document datasets
-* 🚀 Faster inference optimization
-* 💾 Export generated Markdown directly to files
-* 🌍 Support for multilingual documents
-* 🔗 Integration with RAG and document-search pipelines
-* 🖥️ Deployment as a standalone web application
-
----
-
-# ⚠️ Limitations
-
-The current project is primarily demonstrated through the provided notebook workflow.
-
-The evaluation focuses on visual inspection of generated Markdown rather than a comprehensive set of automated document-structure metrics.
-
-Performance can also vary depending on:
-
-* Document layout
-* Image quality
-* Font size
-* Tables
-* Mathematical notation
-* Complex formatting
-* Content outside the training distribution
-
-The unseen-document examples provide a useful qualitative generalization test, but they should not be interpreted as a comprehensive benchmark.
-
----
-
-# 📌 Project Highlights
-
-```text
-┌──────────────────────────────────────────────┐
-│              DOCUMENT AI PIPELINE             │
-├──────────────────────────────────────────────┤
-│                                              │
-│  📷 Document Image                           │
-│          ↓                                   │
-│  🤖 Qwen2-VL-2B-Instruct                     │
-│          ↓                                   │
-│  ⚡ 4-bit Quantization                        │
-│          ↓                                   │
-│  🔧 QLoRA Fine-Tuning                         │
-│          ↓                                   │
-│  📝 Structured Markdown                       │
-│          ↓                                   │
-│  🌐 Gradio Demo                               │
-│                                              │
-└──────────────────────────────────────────────┘
-```
-
----
-
-# 👨‍💻 Project
-
-**AI-Powered Document-to-Markdown Converter**
-
-**Core Model:** Qwen2-VL-2B-Instruct
-**Fine-Tuning:** QLoRA
-**Dataset:** Nougat Training Dataset Example
-**Interface:** Gradio
-**Framework:** PyTorch + Hugging Face Transformers
-
----
-
-## ⭐ Final Note
-
-This project demonstrates how **multimodal AI + parameter-efficient fine-tuning** can be used to transform unstructured document images into machine-readable, structured Markdown.
-
-The combination of **Qwen2-VL**, **4-bit quantization**, and **QLoRA** provides a practical approach for adapting a vision-language model to specialized document-understanding tasks without requiring full-model fine-tuning.
-
-If you find this project useful, consider giving it a ⭐ on GitHub.
+The complete workflow, from dataset preparation and fine-tuning to evaluation and interactive inference, is implemented in the provided notebook.
